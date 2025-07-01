@@ -10,6 +10,7 @@ from flask_bcrypt import Bcrypt
 from flask_session import Session
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, current_user
+from flask_mail import Message, Mail
 from wtforms import Form, StringField, PasswordField, EmailField
 from wtforms.validators import InputRequired, Length
 from sqlalchemy.ext.mutable import MutableList
@@ -46,6 +47,8 @@ Session(app)
 socketio = SocketIO(app, cors_allowed_origins=f"{os.getenv('FRONT_END_URI')}")
 
 db = SQLAlchemy(app)
+
+mail = Mail(app)
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -419,6 +422,20 @@ def Register():
             return jsonify({"message": "Registeration Successful"})
         except:
             return jsonify({"message": "Registeration Unsuccessful. Your email or username might be duplicated."})
+
+## HERE
+
+@app.route('/mail', methods=["POST"])
+def Mail () :
+    if request.method == "POST" :
+    
+
+
+        return jsonify(
+            {
+                "msg": "none"
+            }
+        )
 
 @app.route('/logout', methods=["POST"])
 def Logout():

@@ -1,5 +1,6 @@
 import '../styles/CSS/login.css'
 
+import {Helmet} from 'react-helmet-async'
 import { useRef, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -39,6 +40,10 @@ export default function Login(){
     })
 
     return <div className="Login">
+        <Helmet>
+            <title>Login | ChatIO</title>
+        </Helmet>
+
         <form method="POST" ref={form}>
             <div>
                 <h1>ChatIO</h1>

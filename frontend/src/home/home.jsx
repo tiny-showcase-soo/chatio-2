@@ -1,5 +1,6 @@
 import '../styles/CSS/home.css'
 
+import {Helmet} from 'react-helmet-async'
 import { useEffect, useRef, useState } from "react"
 import { useNavigate } from 'react-router-dom'
 import { io } from 'socket.io-client'
@@ -39,9 +40,7 @@ export default function Home(){
     }, []);
 
     useEffect(()=>{
-
         // check authentication
-
         const initialReturn = async () => {
             return await (await fetch(
                 `${import.meta.env.VITE_BACKEND_URI}/`,
@@ -98,7 +97,6 @@ export default function Home(){
         })
 
         // searching uninteracted users
-
         searchAll.current?.addEventListener('click', async ()=>{
             let searching = await fetch(
                 `${import.meta.env.VITE_BACKEND_URI}/all_search`,
@@ -120,7 +118,6 @@ export default function Home(){
         })
 
         // searching interacted users
-
         searchInteracted.current?.addEventListener('click', async ()=>{
             let searching = await fetch(
                 `${import.meta.env.VITE_BACKEND_URI}/interacted_search`,
@@ -142,7 +139,6 @@ export default function Home(){
         })
 
         // logout
-
         logoutBtn.current?.addEventListener('click', async () => {
             console.log('logging out')
 
@@ -212,7 +208,6 @@ export default function Home(){
 
     useEffect(()=>{
         // socket message sent to room
-
         socketRef.current?.on('/socketio_return_message', data=>{
             setPrevChat(prev => [
                 ...prev,
@@ -230,7 +225,6 @@ export default function Home(){
     }, [currentUser])
 
     // start chat ( fetch, emit )
-
     const startChat = async (username) => {
         socketRef.current?.emit(`/socket_start_chat`, username) // initial emit
 
@@ -283,6 +277,10 @@ export default function Home(){
     }
 
     return <>
+        <Helmet>
+            <title>ChatIO</title>
+        </Helmet>
+
         <div className="Chat">
             <div ref={startedChat}>
                 <div>

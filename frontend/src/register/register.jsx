@@ -1,5 +1,6 @@
 import '../styles/CSS/register.css'
 
+import {Helmet} from 'react-helmet-async'
 import { useRef, useEffect, useState } from "react"
 
 export default function Register(){
@@ -41,6 +42,10 @@ export default function Register(){
     }, [])
 
     return <div className="Register">
+        <Helmet>
+            <title>Register | ChatIO</title>
+        </Helmet>
+
         <form method="POST" ref={form}>
             <div>
                 <h1>ChatIO</h1>
@@ -50,6 +55,11 @@ export default function Register(){
             <input type="text" placeholder='email' ref={email}/>
             <input type="password" placeholder='password' ref={password}/>
             <button type="submit" ref={submit}>Submit</button>
+        </form>
+
+        {/* HERE */}
+        <form method="POST" ref={pinForm}>
+
         </form>
 
         {(()=>{
