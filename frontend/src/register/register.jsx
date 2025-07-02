@@ -20,9 +20,7 @@ export default function Register(){
     const pinNumber = useRef(null)
     const pinForm = useRef(null)
 
-    const credential_send = async e => {
-        e.preventDefault()
-
+    const credential_send = async () => {
         let response = await fetch(`${import.meta.env.VITE_BACKEND_URI}/register`, { // if React created with Vite create, use import.meta and use VITE prefix
             credentials: "include",
             method: "POST",
@@ -40,18 +38,24 @@ export default function Register(){
         if (message.message) setResponse(message.message)
     }
 
-    const pinCheck = async () => {
-        const pinArr = pinNumber.current.children
-        let pin
+    const pinCheck = async e => {
+        if (e.key === 'Enter' && e.target.type !== 'submit') {
+            e.preventDefault()
+        }
 
-        for (pinChild of pinArr) {
+        e.preventDefault()
+
+        const pinArr = pinNumber.current.children
+        let pin = ''
+
+        for (let pinChild of pinArr) {
             pin += String(pinChild.value)
         }
 
         console.log(pin)
 
         const response = await fetch (
-            `${import.meta.VITE_BACKEND_URI}/pin_check`,
+            `${import.meta.env.VITE_BACKEND_URI}/pin_check`,
             {
                 "credentials": "include",
                 "method": "POST",
@@ -68,10 +72,11 @@ export default function Register(){
 
         const response_data = await response.json()
 
-        if (response_data.pin) {
-            setPinState (response_data.pin)
-        } else if (response_data.pin == false) {
+        if (response_data.pin == false) {
             setPinState ("Invalid PIN")
+        }
+        else if (response_data.pin == true) {
+            credential_send ()
         }
     }
 
@@ -113,7 +118,7 @@ export default function Register(){
 
     const validation = async e => {
         if (e.key === 'Enter' && e.target.type !== 'submit') {
-            e.preventDefault();
+            e.preventDefault()
         }
 
         e.preventDefault()
@@ -163,14 +168,14 @@ export default function Register(){
         </form>
 
         {/* Confirmed issue: If press enter, both form are submitted causing error as the pin input is empty */}
-        <form onSubmit={credential_send} method="POST" ref={pinForm}>
+        <form onSubmit={pinCheck} method="POST" ref={pinForm}>
             <div ref={pinNumber}>
-                <input type="number" min="1" max="1"/>
-                <input type="number" min="1" max="1"/>
-                <input type="number" min="1" max="1"/>
-                <input type="number" min="1" max="1"/>
-                <input type="number" min="1" max="1"/>
-                <input type="number" min="1" max="1"/>
+                <input type="text" maxLength="1" pattern="[0-9]"/>
+                <input type="text" maxLength="1" pattern="[0-9]"/>
+                <input type="text" maxLength="1" pattern="[0-9]"/>
+                <input type="text" maxLength="1" pattern="[0-9]"/>
+                <input type="text" maxLength="1" pattern="[0-9]"/>
+                <input type="text" maxLength="1" pattern="[0-9]"/>
             </div>
             <button type="submit">CONFIRM</button>
         </form>
@@ -182,11 +187,11 @@ export default function Register(){
             else if (valid) {
                 return <><p>{valid}</p></>
             }
-            else if (mail) {
-                return <><p>{mail}</p></>
-            }
             else if (pinState) {
                 return <><p>{pinState}</p></>
+            }
+            else if (mail) {
+                return <><p>{mail}</p></>
             }
         })()}
     </div>

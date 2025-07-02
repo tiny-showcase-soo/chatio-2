@@ -33,6 +33,13 @@ app.config["SECRET_KEY"] = "hellothere"
 app.config["SESSION_PERMANENT"] = False
 app.config['SESSION_TYPE'] = "filesystem"
 app.config['SESSION_FILE_DIR'] = '/tmp/flask_session'
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USE_SSL'] = False
+app.config['MAIL_USERNAME'] = f"{os.getenv("SENDER_EMAIL")}"
+app.config['MAIL_PASSWORD'] = f"{os.getenv("GOOGLE_APP_PASSWORD")}"
+app.config['MAIL_DEFAULT_SENDER'] = f"{os.getenv("SENDER_EMAIL")}"
 
 CORS(
     app=app,
@@ -483,17 +490,26 @@ Here is your PIN: {pin}
                 }
             )
 
-## HERE
 @app.route('/pin_check', methods=["POST"])
 def pinCheck () :
+    if request.method == "POST" :
+        request_data = request.get_json()
 
-
-
-    return jsonify (
-        {
-            "pin": False
-        }
-    )
+        try :
+            if int(request_data['pin']) == int(session['pin']) :
+                return jsonify (
+                    {
+                        "pin": True
+                    }
+                )
+            else :
+                raise Exception ()
+        except :
+            return jsonify (
+                {
+                    "pin": False
+                }
+            )
 
 @app.route('/logout', methods=["POST"])
 def Logout():
