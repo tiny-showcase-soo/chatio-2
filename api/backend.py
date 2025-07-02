@@ -2,6 +2,7 @@ import os
 import re
 import random
 import datetime
+import time
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
 from flask_socketio import SocketIO, emit, send, join_room
@@ -389,21 +390,16 @@ def Login():
         except:
             return jsonify({"message": "Login Failed. Your credentials does not match any user."})
         
+        ## use request values instead
 @app.route('/register', methods=['GET', 'POST'])
 def Register():
-    form = AuthForm()
-    user_response = request.get_json()
-    form.username.data = user_response['username']
-    form.email.data = user_response['email']
-    form.password.data = user_response['password']
-
     if request.method == "POST":
+        request_data = request.get_json()
+
         try:
-            form.validate()
+            hashed_password = bcrypt.generate_password_hash(request_data['password'])
 
-            hashed_password = bcrypt.generate_password_hash(form.password.data)
-
-            new_user = User(username=form.username.data, email=form.email.data, password=hashed_password, current_interact=[{"username": None, "room": None}], interacted=[], chat_history=[])
+            new_user = User(username=request_data['username'], email=request_data['email'], password=hashed_password, current_interact=[{"username": None, "room": None}], interacted=[], chat_history=[])
             db.session.add(new_user)
 
             try:
@@ -417,25 +413,87 @@ def Register():
 
             login_user(new_user) # flask-login automatically sets the session key
 
-            # session['username'] = form.username.data
-
             return jsonify({"message": "Registeration Successful"})
         except:
             return jsonify({"message": "Registeration Unsuccessful. Your email or username might be duplicated."})
 
-## HERE
+@app.route('/validate', methods=["POST"])
+def Validate () :
+    if request.method == "POST" :
+
+        form = AuthForm()
+        user_response = request.get_json()
+        form.username.data = user_response['username']
+        form.email.data = user_response['email']
+        form.password.data = user_response['password']
+
+        small_char = re.search("[a-z]", user_response['password'])
+        big_char = re.search("[A-Z]", user_response['password'])
+        special_char = re.search("[!@#$%^&*()_\\-+={[}]|\\\\:;\"'<,>.?/}]", user_response['password'])
+        try:
+            if form.validate() and small_char and big_char and special_char : 
+                return jsonify (
+                    {
+                        "valid": True
+                    }
+                )
+            else :
+                raise Exception ()
+        except:
+            return jsonify (
+                {
+                    "valid": False
+                }
+            )
 
 @app.route('/mail', methods=["POST"])
 def Mail () :
     if request.method == "POST" :
-    
+        request_data = request.get_json()
 
+        pin = random.randrange(100000, 999999)
 
-        return jsonify(
-            {
-                "msg": "none"
-            }
+        session['pin'] = pin
+        session['pin_time'] = time.time() + 300
+        print(time.time())
+
+        msg = Message (
+            "Email Verification",
+            recipients = [f"{request_data['email']}"]
         )
+        msg.body = f"""
+Hello there,
+
+Welcome to ChatIO!
+
+Here is your PIN: {pin}
+        """
+
+        try:
+            mail.send(msg)
+            return jsonify (
+                {
+                    "mail": "The PIN have been sent through email"
+                }
+            )
+        except:
+            return jsonify (
+                {
+                    "mail": "PIN not sent. Unexpected error occurred"
+                }
+            )
+
+## HERE
+@app.route('/pin_check', methods=["POST"])
+def pinCheck () :
+
+
+
+    return jsonify (
+        {
+            "pin": False
+        }
+    )
 
 @app.route('/logout', methods=["POST"])
 def Logout():

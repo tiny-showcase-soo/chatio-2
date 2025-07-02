@@ -7,6 +7,9 @@ import gsap from 'gsap'
 export default function Register(){
 
     const [response, setResponse] = useState(null)
+    const [valid, setValid] = useState(null)
+    const [mail, setMail] = useState(null)
+    const [pinState, setPinState] = useState(null)
 
     const form = useRef(null)
 
@@ -14,7 +17,7 @@ export default function Register(){
     const email = useRef(null)
     const password = useRef(null) 
     const submit = useRef(null)
-    const pin = useRef(null)
+    const pinNumber = useRef(null)
     const pinForm = useRef(null)
 
     const credential_send = async e => {
@@ -33,12 +36,52 @@ export default function Register(){
             })
         })
 
-        let message = await response.json()
+        const message = await response.json()
         if (message.message) setResponse(message.message)
     }
 
-    const email_verification = async e => {
-        e.preventDefault()
+    const pinCheck = async () => {
+        const pinArr = pinNumber.current.children
+        let pin
+
+        for (pinChild of pinArr) {
+            pin += String(pinChild.value)
+        }
+
+        console.log(pin)
+
+        const response = await fetch (
+            `${import.meta.VITE_BACKEND_URI}/pin_check`,
+            {
+                "credentials": "include",
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": JSON.stringify(
+                    {
+                        pin: pin
+                    }
+                )
+            }
+        )
+
+        const response_data = await response.json()
+
+        if (response_data.pin) {
+            setPinState (response_data.pin)
+        } else if (response_data.pin == false) {
+            setPinState ("Invalid PIN")
+        }
+    }
+
+    const email_verification = async () => {
+        gsap.set (
+            form.current,
+            {
+                display: "none"
+            }
+        )
 
         gsap.set (
             pinForm.current,
@@ -47,7 +90,60 @@ export default function Register(){
             }
         )
 
-        console.log(pin.current)
+        let response = await fetch (
+            `${import.meta.env.VITE_BACKEND_URI}/mail`,
+            {
+                credentials: "include",
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(
+                    {
+                        "email": email.current.value?.trim()
+                    }
+                )
+            }
+        )
+
+        let response_data = await response.json()
+
+        setMail (response_data.mail)
+    }
+
+    const validation = async e => {
+        if (e.key === 'Enter' && e.target.type !== 'submit') {
+            e.preventDefault();
+        }
+
+        e.preventDefault()
+
+        let response = await fetch (
+            `${import.meta.env.VITE_BACKEND_URI}/validate`,
+            {
+                credentials: "include",
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(
+                    {
+                        username: username.current?.value.trim(),
+                        email: email.current.value?.trim(),
+                        password: password.current?.value.trim()
+                    }
+                )
+            }
+        )
+
+        let response_data = await response.json()
+
+        if (response_data.valid == true) {
+            setValid (null)
+            email_verification()
+        } else if (response_data.valid != true) {
+            setValid ("Your password is not strong enough")
+        }
     }
 
     return <div className="Register">
@@ -55,7 +151,7 @@ export default function Register(){
             <title>Register | ChatIO</title>
         </Helmet>
 
-        <form onSubmit={email_verification} method="POST" ref={form}>
+        <form onSubmit={validation} method="POST" ref={form}>
             <div>
                 <h1>ChatIO</h1>
                 <h2>membership</h2>
@@ -66,10 +162,9 @@ export default function Register(){
             <button type="submit" ref={submit}>Submit</button>
         </form>
 
-        {/* HERE */}
-        {/* Suspected issue: If press enter, both form are submitted causing error as the pin input is empty */}
+        {/* Confirmed issue: If press enter, both form are submitted causing error as the pin input is empty */}
         <form onSubmit={credential_send} method="POST" ref={pinForm}>
-            <div ref={pin}>
+            <div ref={pinNumber}>
                 <input type="number" min="1" max="1"/>
                 <input type="number" min="1" max="1"/>
                 <input type="number" min="1" max="1"/>
@@ -81,7 +176,18 @@ export default function Register(){
         </form>
 
         {(()=>{
-            if (response) return <><p>{response}</p></>
+            if (response) {
+                return <><p>{response}</p></>
+            }
+            else if (valid) {
+                return <><p>{valid}</p></>
+            }
+            else if (mail) {
+                return <><p>{mail}</p></>
+            }
+            else if (pinState) {
+                return <><p>{pinState}</p></>
+            }
         })()}
     </div>
 
