@@ -462,7 +462,6 @@ def Mail () :
 
         session['pin'] = pin
         session['pin_time'] = time.time() + 300
-        print(time.time())
 
         msg = Message (
             "Email Verification",

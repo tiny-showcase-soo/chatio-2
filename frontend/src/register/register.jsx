@@ -52,8 +52,6 @@ export default function Register(){
             pin += String(pinChild.value)
         }
 
-        console.log(pin)
-
         const response = await fetch (
             `${import.meta.env.VITE_BACKEND_URI}/pin_check`,
             {
@@ -145,7 +143,7 @@ export default function Register(){
 
         if (response_data.valid == true) {
             setValid (null)
-            email_verification()
+            email_verification ()
         } else if (response_data.valid != true) {
             setValid ("Your password is not strong enough")
         }
@@ -195,6 +193,5 @@ export default function Register(){
             }
         })()}
     </div>
-
 }
 
