@@ -22,6 +22,7 @@ export default function Home(){
     const searchInput = useRef()
     const logoutBtn = useRef()
     const swapBtn = useRef()
+    const fileInput = useRef()
 
     const [currentUser, setCurrentUser] = useState()
     const [chatStatus, setChatStatus] = useState()
@@ -60,8 +61,22 @@ export default function Home(){
         })
 
         // sending messages
-
         const sendMessage = async () => {
+            const file = fileInput.current?.files[0]
+
+            let imageData = null
+
+            if (file) {
+                imageData = new Promise ((resolve, reject) => {
+                    const reader = new FileReader ()
+                    reader.onload = () => {
+                        const base64 = reader.result.split(',')[1]
+                        resolve (base64)
+                    }
+                    reader.readAsDataURL (file)
+                })
+            }
+
             socketRef.current?.emit('/socketio_message', msgInput.current?.value)
 
             let response_raw = await fetch(
@@ -73,7 +88,8 @@ export default function Home(){
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        "message": msgInput.current?.value
+                        "message": msgInput.current?.value,
+                        "image": imageData
                     })
                 }
             )
@@ -390,11 +406,13 @@ export default function Home(){
                     chatStatus ? (
                         <div style={{display: "flex"}}>
                             <input type="text" ref={msgInput}/>
+                            <input type="file" ref={fileInput}/>
                             <button ref={sendBtn}>SEND</button>
                         </div> 
                     ) : (
                         <div style={{display: "none"}}>
                             <input type="text" ref={msgInput}/>
+                            <input type="file" ref={fileInput}/>
                             <button ref={sendBtn}>SEND</button>
                         </div>       
                     )

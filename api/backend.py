@@ -109,7 +109,7 @@ def Home():
             "action": "login"
         })
 
-@app.route('/send', methods=["GET", "POST"])
+@app.route('/send', methods=["POST"])
 def Send():
     if request.method == "POST" and request.get_json()['message'] != '':
         message_data = request.get_json()
@@ -130,10 +130,6 @@ def Send():
 
         return jsonify({
             "status": "sent"
-        })
-    else:
-        return jsonify({
-            "status": "no input yet"
         })
     
 @socketio.on('/socketio_message')
